@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ithaca Levy Growth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column; controls, then the main levy chart, then the all-governments ranking, table and notes */
+:root{
+  --bg:#f7f8f6; --surface:#ffffff; --fg:#1d2420; --muted:#5d6862; --rule:#d9dfdb; --grid:#e6ebe8;
+  --city:#2f6db5; --school:#c0612b; --county:#2c8a5a; --health:#a8327a; --cpi:#7a7f86; --extra:#7a5a1e; --bar:#9fb3a8; --accent:#2c8a5a;
+  --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --body:"Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1b211e; --fg:#e6ebe8; --muted:#9aa59f; --rule:#2e3733; --grid:#252d29;
+  --city:#7fb0ef; --school:#f0975f; --county:#5fcb93; --health:#e07ab8; --cpi:#a3a9b0; --extra:#d9b46a; --bar:#4d6358; --accent:#5fcb93; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1b211e; --fg:#e6ebe8; --muted:#9aa59f; --rule:#2e3733; --grid:#252d29;
+  --city:#7fb0ef; --school:#f0975f; --county:#5fcb93; --health:#e07ab8; --cpi:#a3a9b0; --extra:#d9b46a; --bar:#4d6358; --accent:#5fcb93; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:940px;margin:0 auto;padding-inline:16px;padding-block:28px 48px;display:grid;gap:22px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.3rem;margin:10px 0 0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:65ch}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:.9rem;border:0;background:transparent;color:var(--fg);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+select{font:inherit;font-size:.9rem;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--fg)}
+.ctl-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:8px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 12px 10px;margin:0}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+svg .end{font-family:var(--body);font-size:12.5px;font-weight:600}
+svg .bl{font-family:var(--body);font-size:12.5px;fill:var(--fg)}
+.caption{font-size:.85rem;color:var(--muted);margin:6px 4px 0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-top:3px solid var(--c);padding-top:8px;min-width:0}
+.stat .name{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat .big{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:.82rem;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
+th{font-family:var(--body);font-weight:600;color:var(--muted);background:var(--surface)}
+td:first-child,th:first-child{text-align:left}
+.est{color:var(--muted)}
+.picker{border:0;border-top:1px solid var(--rule);margin:12px 0 0;padding:12px 4px 4px;min-width:0}
+.picker legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:3px 10px 3px 6px;font-size:.85rem;cursor:pointer;background:var(--surface);user-select:none}
+.chip input{margin:0;accent-color:var(--sw)}
+.chip .sw{width:14px;height:3px;border-radius:2px;background:var(--sw);opacity:.25}
+.chip.on{border-color:var(--sw)}
+.chip.on .sw{opacity:1}
+.chip .v{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.chip:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.notes{font-size:.88rem;color:var(--muted);max-width:78ch;display:grid;gap:6px}
+.notes p{margin:0}
+.notes a,.govsrc a,td.src a{color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.wrap>*{min-width:0}
+details.card summary{cursor:pointer;font-weight:600;padding:2px 4px 8px}
+details.card .tbl{border:0;border-radius:0}
+.govsrc{font-size:.88rem;color:var(--muted);max-width:78ch;margin:0}
+.govsrc ul{margin:4px 0 0;padding-left:20px}
+td.src{text-align:left;font-family:var(--body);color:var(--muted)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How fast have Ithaca-area property tax levies grown?</h1>
+    <p class="lede">Total property tax levy for the City of Ithaca, the Ithaca City School District and Tompkins County, compared with inflation, municipal health insurance premiums, and every town and village in the county.</p>
+  </header>
+
+  <div class="controls">
+    <div><span class="ctl-label">Start year</span>
+      <span class="seg" id="baseSeg">
+        <button id="b1999" data-v="1999" aria-pressed="false">1999</button>
+        <button id="b2004" data-v="2004" aria-pressed="false">2004</button>
+        <button id="b2010" data-v="2010" aria-pressed="true">2010</button>
+        <button id="b2015" data-v="2015" aria-pressed="false">2015</button>
+      </span></div>
+    <div><span class="ctl-label">Show</span>
+      <span class="seg" id="modeSeg">
+        <button id="mNom" data-v="nominal" aria-pressed="true">Actual dollars</button>
+        <button id="mReal" data-v="real" aria-pressed="false">Adjusted for inflation</button>
+      </span></div>
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <figure class="card">
+    <svg id="chart" viewBox="0 0 880 460" role="img" aria-label="Line chart of levy growth"></svg>
+    <figcaption class="caption" id="cap"></figcaption>
+    <fieldset class="picker">
+      <legend><span class="ctl-label">Add towns and villages</span>
+        <span class="seg"><button id="allBtn" type="button">Add all</button><button id="noneBtn" type="button">Clear</button></span>
+        <span class="ctl-label" style="margin-left:10px">Measure towns as</span>
+        <span class="seg" id="measSeg"><button data-v="net" aria-pressed="true" type="button">Minus sales tax credit</button><button data-v="bill" aria-pressed="false" type="button">Town + County</button><button data-v="gross" aria-pressed="false" type="button">Actual town taxes</button></span></legend>
+      <div class="chips" id="chips"></div>
+    </fieldset>
+  </figure>
+
+  <h2>Every local government in Tompkins County</h2>
+  <figure class="card">
+    <svg id="bars" viewBox="0 0 880 560" role="img" aria-label="Bar chart ranking levy growth"></svg>
+    <figcaption class="caption" id="barcap"></figcaption>
+  </figure>
+
+  <h2>Levy by year</h2>
+  <div class="tbl"><table id="tbl"></table></div>
+
+  <h2>Data for each government</h2>
+  <p class="lede" style="margin-top:-12px">Choose a government to see its levy each year and the source of each number. The start year and inflation settings at the top also apply here.</p>
+  <div class="controls"><label><span class="ctl-label">Government</span> <select id="govSel"></select></label></div>
+  <figure class="card">
+    <svg id="gov" viewBox="0 0 880 340" role="img" aria-label="Bar chart of levy in dollars by year"></svg>
+    <div class="legend" id="govLeg"></div>
+    <figcaption class="caption" id="govCap"></figcaption>
+  </figure>
+  <div class="tbl"><table id="govTbl"></table></div>
+  <div class="govsrc" id="govSrc"></div>
+
+  <section class="notes">
+    <p><strong>Years.</strong> City, County and towns use calendar years. ICSD and the villages are shown by the fiscal year that starts in that year (2015 means 2015–16). <a href="https://data.bls.gov/timeseries/CUUR0000SA0" target="_blank" rel="noopener noreferrer">Inflation</a> is the national CPI-U annual average; 2026 is January–August; 2025 averages 11 months because BLS published no October 2025 figure. 2027 points are measured against 2026 prices.</p>
+    <p><strong>City.</strong> General City levy from the City's <a href="https://cityofithacany.gov/DocumentCenter/View/16117/2024-City-of-Ithaca-Budget-Narrative?bidId=" target="_blank" rel="noopener noreferrer">levy history table</a> (excludes the Business Improvement District). 2025 is calculated from the 2026 levy and its 4.11% increase. 2027 is the City Manager's recommended 1.7% increase (about $35.36M).</p>
+    <p><strong>County.</strong> Gross levy from the adopted budgets and the tax distribution tables in them (1999–2003 from the 10-year history in the <a href="https://www.tompkinscountyny.gov/files/assets/county/v/1/administration/documents/county-budget-financial-information/2005readerfriendly.pdf" target="_blank" rel="noopener noreferrer">2005 budget</a>). 2027 is the Administrator's recommended $63.67M (+11.96%).</p>
+    <p><strong>ICSD.</strong> <a href="https://catalog.data.gov/dataset/real-property-tax-rates-levy-data-by-municipality-beginning-2004" target="_blank" rel="noopener noreferrer">NYS Tax Department levy data</a> for 2003–04 through 2024–25. 1999–2000 through 2002–03 use the State Comptroller's reported property tax revenue plus STAR reimbursement, which matches the Tax Department levy within 0.3% in overlapping years. 2025–26 and 2026–27 are based on the reported increases.</p>
+    <p><strong>Health premiums.</strong> Total premium rate increases set by the Greater Tompkins County Municipal Health Insurance Consortium, which began in 2011, measured from 2010 rates. The 2027 point is the consultant's <a href="https://www.healthconsortium.net/AgendaCenter/ViewFile/Agenda/_08272026-358" target="_blank" rel="noopener noreferrer">August 2026 proposal</a>, about 19.5% ($111.7M in premium income); the board's final 2027 rate has not been published. The County's 2027 budget assumed 16–18%.</p>
+    <p><strong>Towns.</strong> 2008–2026 are total town taxes on the County's tax rolls, including fire protection and all special district charges (County Department of Assessment, <a href="https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxes.pdf" target="_blank" rel="noopener noreferrer">“Total Real Property Taxes Collected”</a>). 1999–2007 are estimated from each town's yearly change in property tax revenue reported to the State Comptroller.</p>
+    <p><strong>Sales tax credits.</strong> Towns may use their share of County sales tax to pay down the County tax on their residents' bills. A town that does this has to raise its own levy to replace the sales tax it would otherwise spend directly, so its town levy jumps while its residents' County tax falls by the same amount. Dryden started in 2019 ($2.45M), Enfield in 2011 ($600K), and Ulysses stopped in 2007; Caroline, Danby, Groton and Newfield have used credits throughout. The chart can show towns three ways:</p>
+    <p><em>Minus sales tax credit</em> (the default) subtracts each year's credit from town taxes, so starting or stopping a credit doesn't look like a tax change. <em>Town + County</em> adds the County taxes paid by town residents, which also cancels out the credit but includes County tax growth. <em>Actual town taxes</em> shows town taxes with no adjustment.</p>
+    <p>Credits are from the tax distribution tables in the <a href="https://www.tompkinscountyny.gov/All-Departments/County-Administration/County-Budget-Financial-Information" target="_blank" rel="noopener noreferrer">County's adopted budgets</a> (2005–2007, 2009–2021). For other years, the credit is the difference between the full <a href="https://www.tompkinscountyny.gov/Government-Resources/Assessment/Copy-of-History-of-Tax-Rates-1" target="_blank" rel="noopener noreferrer">County tax rate</a> and the rate each town paid, times the town's <a href="https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxbase.pdf" target="_blank" rel="noopener noreferrer">taxable value</a>. 1999–2002 use 2002 taxable values.</p>
+    <p><strong>Checks.</strong> The calculated credits match the County's published figure for Dryden in 2021 ($2,131,000) within $600. Estimated County taxes paid by each town's residents match the County tax rates within 1% for 2021–2024. Credits fell about 25% in 2021 and rose about 50% in 2022 in every town that gives its whole sales tax share as a credit (Caroline, Danby, Dryden, Enfield and Newfield), following County sales tax during the pandemic. Dryden has taken no sales tax as cash since 2019, so its town taxes minus credit go up and down with sales tax: up 21% in 2021, down 14% in 2022. Its actual town taxes rose both years. Large changes before 2008 were checked against County tax rates: Dryden's +26% in 2002 and &minus;13% in 2003 came from a town-wide ambulance tax ($0.76, then $0.39 per $1,000), and its +16% in 2004 from a fire tax increase ($1.31 to $1.60).</p>
+    <p><strong>Villages.</strong> Village property tax revenue reported to the <a href="https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm" target="_blank" rel="noopener noreferrer">State Comptroller</a>, with 2025–26 from the <a href="https://tompkinscountyny.gov/Government-Resources/Assessment/Property-Tax/Tax-Rate-Information/Tax-Rolls" target="_blank" rel="noopener noreferrer">County's tax roll</a> summary where the village has not yet filed. The County tax roll and the Comptroller usually match exactly. Trumansburg's 15% increase in 2025–26 came after the village <a href="https://trumansburg-ny.gov/news/notice-of-public-hearing-tax-cap-override-law-03242025" target="_blank" rel="noopener noreferrer">scheduled a hearing</a> on a law to exceed the state tax cap that year. Village residents also pay town taxes.</p>
+    <p><strong>Sources.</strong>
+      <a href="https://cityofithacany.gov/DocumentCenter/View/16117/2024-City-of-Ithaca-Budget-Narrative?bidId=" target="_blank" rel="noopener noreferrer">City 2024 Budget Narrative</a>;
+      <a href="https://cityofithaca.org/DocumentCenter/View/20272/2026-Final-Budget-Proposal-20251107?bidId=" target="_blank" rel="noopener noreferrer">City 2026 budget resolution</a>;
+      <a href="https://www.cityofithacany.gov/m/newsflash/Home/Detail/1508" target="_blank" rel="noopener noreferrer">City 2027 recommended budget</a>;
+      <a href="https://www.tompkinscountyny.gov/All-Departments/County-Administration/County-Budget-Financial-Information" target="_blank" rel="noopener noreferrer">Tompkins County budgets 2004–2027</a>;
+      <a href="https://catalog.data.gov/dataset/real-property-tax-rates-levy-data-by-municipality-beginning-2004" target="_blank" rel="noopener noreferrer">NYS Real Property Tax Rates &amp; Levy Data</a>;
+      <a href="https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm" target="_blank" rel="noopener noreferrer">State Comptroller financial data</a>;
+      <a href="https://www.healthconsortium.net/ArchiveCenter/ViewFile/Item/79" target="_blank" rel="noopener noreferrer">Health Consortium 2025 Annual Report</a>;
+      <a href="https://www.healthconsortium.net/AgendaCenter/ViewFile/Agenda/_08272026-358" target="_blank" rel="noopener noreferrer">Consortium 2027 budget proposal</a>;
+      <a href="https://data.bls.gov/timeseries/CUUR0000SA0" target="_blank" rel="noopener noreferrer">BLS CPI-U</a>;
+      <a href="https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxes.pdf" target="_blank" rel="noopener noreferrer">County taxes collected by municipality</a>;
+      <a href="https://www.tompkinscountyny.gov/Government-Resources/Assessment/Copy-of-History-of-Tax-Rates-1" target="_blank" rel="noopener noreferrer">County history of tax rates</a>;
+      <a href="https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxbase.pdf" target="_blank" rel="noopener noreferrer">County tax base history</a>;
+      <a href="https://tompkinscountyny.gov/Government-Resources/Assessment/Property-Tax/Tax-Rate-Information/Tax-Rolls" target="_blank" rel="noopener noreferrer">County tax rolls</a>.</p>
+  </section>
+</div>
+
+<script>
+const S={
+ city:{name:"City",long:"City of Ithaca",color:"--city",est:[2025],rec:{2027:35363716},recLabel:"rec.",d:{1999:7623780,2000:7749748,2001:8220945,2002:8649645,2003:10120557,2004:11729128,2005:13512779,2006:15118807,2007:16086812,2008:16844932,2009:17487527,2010:18230157,2011:18844225,2012:19562775,2013:20097901,2014:20520104,2015:21402237,2016:21765380,2017:22196661,2018:22999494,2019:23613758,2020:24443600,2021:26384571,2022:26635359,2023:29230425,2024:30690864,2025:33399848,2026:34772582}},
+ school:{name:"ICSD",long:"Ithaca City School District",color:"--school",est:[1999,2000,2001,2002,2025,2026],d:{1999:43222485,2000:45062238,2001:47360686,2002:50253464,2003:52138723,2004:55251308,2005:57640514,2006:60357345,2007:62391371,2008:63914791,2009:65523475,2010:68124401,2011:69750010,2012:71354259,2013:73286943,2014:79787373,2015:82176898,2016:83901289,2017:85717703,2018:87569421,2019:90214568,2020:92763425,2021:95496183,2022:103604001,2023:107714291,2024:110667620,2025:114828723,2026:118728723}},
+ county:{name:"County",long:"Tompkins County",color:"--county",est:[],rec:{2027:63673899},recLabel:"rec.",d:{1999:18388879,2000:18914064,2001:20033105,2002:21319784,2003:25113783,2004:31057403,2005:33103560,2006:33102442,2007:34787186,2008:35768597,2009:36837645,2010:38309070,2011:40600519,2012:42220798,2013:43778193,2014:45068476,2015:46195453,2016:46663731,2017:48029942,2018:49143124,2019:49898306,2020:51268103,2021:52399459,2022:52399459,2023:52397521,2024:53445119,2025:54898518,2026:56870844}}
+};
+// Health consortium premium rate increases by year (2011 = first year); index from 2010 = 100
+const HC_INC={2011:9.5,2012:9.5,2013:9,2014:8,2015:5,2016:3,2017:5,2018:4,2019:5,2020:5,2021:5,2022:5,2023:6.5,2024:8,2025:14,2026:18};
+const HC_2027=19.5;
+const HC={2010:100};for(let y=2011;y<=2026;y++)HC[y]=HC[y-1]*(1+HC_INC[y]/100);
+const HC_REC={2027:HC[2026]*(1+HC_2027/100)};
+const CPI={1999:166.6,2000:172.2,2001:177.1,2002:179.9,2003:184.0,2004:188.9,2005:195.3,2006:201.6,2007:207.342,2008:215.303,2009:214.537,2010:218.056,2011:224.939,2012:229.594,2013:232.957,2014:236.736,2015:237.017,2016:240.007,2017:245.12,2018:251.107,2019:255.657,2020:258.811,2021:270.97,2022:292.655,2023:304.702,2024:313.689,2025:321.943,2026:331.655};
+const cpiAt=y=>CPI[y]??CPI[2026];
+const TV={"T. Caroline":{"1999":858807,"2000":897934,"2001":966768,"2002":981070,"2003":1034574,"2004":1105669,"2005":1239486,"2006":1364348,"2007":1393266,"2008":1425661,"2009":1450037,"2010":1455434,"2011":1509240,"2012":1536910,"2013":1591140,"2014":1637656,"2015":1715169,"2016":1885298,"2017":1912378,"2018":1955013,"2019":1984097,"2020":2059514,"2021":2093099,"2022":2095470,"2023":2098916,"2024":2214196,"2025":2320988,"2026":2417248},"T. Danby":{"1999":919301,"2000":1009289,"2001":1053043,"2002":1112124,"2003":1211901,"2004":1274992,"2005":1409923,"2006":1561639,"2007":1640564,"2008":1729975,"2009":1819215,"2010":1873056,"2011":1922640,"2012":1957379,"2013":2002267,"2014":2053593,"2015":2105090,"2016":2302664,"2017":2354729,"2018":2363728,"2019":2469017,"2020":2559222,"2021":2532549,"2022":2743117,"2023":2902098,"2024":2983665,"2025":3074571,"2026":3140245},"T. Dryden":{"1999":1973677,"2000":1838081,"2001":1760167,"2002":2221105,"2003":1932468,"2004":2248076,"2005":2355104,"2006":2484471,"2007":2540923,"2008":2563379,"2009":2797811,"2010":2743758,"2011":2836119,"2012":2845654,"2013":2880928,"2014":2896319,"2015":2969504,"2016":3192462,"2017":3643725,"2018":3659828,"2019":6566998,"2020":7540102,"2021":7883502,"2022":8245205,"2023":9043928,"2024":9993374,"2025":10414689,"2026":10521628},"T. Enfield":{"1999":308216,"2000":319680,"2001":343157,"2002":357715,"2003":372832,"2004":385706,"2005":396007,"2006":408029,"2007":401553,"2008":397951,"2009":453518,"2010":469865,"2011":1170669,"2012":1195981,"2013":1273061,"2014":1368583,"2015":1334364,"2016":1646359,"2017":1668829,"2018":1767669,"2019":1790624,"2020":1863898,"2021":1892360,"2022":1967107,"2023":2128875,"2024":2359004,"2025":2610552,"2026":2758652},"T. Groton":{"1999":997898,"2000":1059024,"2001":1103052,"2002":1126401,"2003":1170860,"2004":1236578,"2005":1371534,"2006":1417747,"2007":1433115,"2008":1475323,"2009":1512222,"2010":1526854,"2011":1553928,"2012":1560250,"2013":1578599,"2014":1602242,"2015":1608007,"2016":1626689,"2017":1685436,"2018":1682493,"2019":1748149,"2020":1803409,"2021":1850612,"2022":1892665,"2023":1875974,"2024":1941602,"2025":2017089,"2026":2179875},"T. Ithaca":{"1999":3349333,"2000":3358607,"2001":3374246,"2002":3503456,"2003":3566916,"2004":3977350,"2005":4624986,"2006":5283775,"2007":5386224,"2008":5651965,"2009":6540538,"2010":6738366,"2011":7224630,"2012":7698290,"2013":7717609,"2014":8227636,"2015":8167440,"2016":8701739,"2017":8915166,"2018":9408947,"2019":10006975,"2020":10360575,"2021":10672890,"2022":10628509,"2023":10831766,"2024":10964247,"2025":11409272,"2026":11758953},"T. Lansing":{"1999":1761358,"2000":1827251,"2001":2054301,"2002":2206709,"2003":2419002,"2004":2652965,"2005":2965623,"2006":3279582,"2007":3432329,"2008":3574752,"2009":4086715,"2010":4161037,"2011":3715657,"2012":3446903,"2013":3464595,"2014":3583186,"2015":3550953,"2016":3594563,"2017":3733072,"2018":3794493,"2019":4054761,"2020":4201405,"2021":4200591,"2022":4331952,"2023":4922257,"2024":5442973,"2025":6013899,"2026":6790509},"T. Newfield":{"1999":1001000,"2000":1063355,"2001":1090803,"2002":1116533,"2003":1224233,"2004":1333516,"2005":1501869,"2006":1564823,"2007":1758282,"2008":1782754,"2009":1813201,"2010":1897266,"2011":1928531,"2012":1986193,"2013":2046404,"2014":2111580,"2015":2161399,"2016":2189001,"2017":2232180,"2018":2280519,"2019":2392200,"2020":2455051,"2021":2511514,"2022":2586830,"2023":2660272,"2024":2729475,"2025":2827176,"2026":2862321},"T. Ulysses":{"1999":551583,"2000":563643,"2001":636148,"2002":644653,"2003":676237,"2004":734645,"2005":748369,"2006":907816,"2007":974957,"2008":994537,"2009":1016574,"2010":1058403,"2011":1097819,"2012":1101130,"2013":1122295,"2014":1180833,"2015":1250037,"2016":1301321,"2017":1340029,"2018":1379402,"2019":1406072,"2020":1457904,"2021":1473687,"2022":1510530,"2023":1555926,"2024":1610345,"2025":1697101,"2026":1743779},"V. Cayuga Heights":{"1999":1306230,"2000":1328851,"2001":1388057,"2002":1443291,"2003":1597535,"2004":1697062,"2005":1823042,"2006":1927014,"2007":1976663,"2008":1997053,"2009":2050249,"2010":2125292,"2011":2241960,"2012":2306907,"2013":2362828,"2014":2417451,"2015":2453829,"2016":2527761,"2017":2634069,"2018":2658059,"2019":2883683,"2020":2926848,"2021":2960688,"2022":3021713,"2023":3088979,"2024":3280536,"2025":3516090},"V. Dryden":{"1999":327146,"2000":332014,"2001":368157,"2002":388987,"2003":402021,"2004":449912,"2005":509545,"2006":541221,"2007":597020,"2008":632129,"2009":683682,"2010":734955,"2011":803815,"2012":830682,"2013":883135,"2014":934545,"2015":923989,"2016":932564,"2017":962256,"2018":973017,"2019":982327,"2020":977047,"2021":1049495,"2022":1067413,"2023":1343508,"2024":1417181,"2025":1662236},"V. Freeville":{"1999":37759,"2000":38943,"2001":41445,"2002":43453,"2003":46047,"2004":51103,"2005":59295,"2006":61735,"2007":67006,"2008":70832,"2009":96192,"2010":98598,"2011":101289,"2012":102637,"2013":104698,"2014":106439,"2015":108522,"2016":110231,"2017":111826,"2018":113488,"2019":114640,"2020":117451,"2021":121161,"2022":125429,"2023":128138,"2024":132856,"2025":134629},"V. Groton":{"1999":374372,"2000":372061,"2001":387651,"2002":395656,"2003":412297,"2004":436662,"2005":456115,"2006":499226,"2007":513505,"2008":530526,"2009":604942,"2010":623007,"2011":648033,"2012":673094,"2013":698720,"2014":706352,"2015":719021,"2016":726528,"2017":749252,"2018":756014,"2019":809224,"2020":828931,"2021":863717,"2022":880919,"2023":900579,"2024":925550,"2025":1007779},"V. Lansing":{"1999":387512,"2000":402739,"2001":435766,"2002":467194,"2003":497395,"2004":523351,"2005":541098,"2006":558767,"2007":487023,"2008":494858,"2009":509308,"2010":525353,"2011":522780,"2012":431227,"2013":435555,"2014":446046,"2015":455341,"2016":513087,"2017":602128,"2018":666809,"2019":719392,"2020":775277,"2021":793865,"2022":816121,"2023":893503,"2024":934103,"2025":1027608},"V. Trumansburg":{"1999":247721,"2000":247253,"2001":261363,"2002":263002,"2003":298429,"2004":329880,"2005":413409,"2006":455418,"2007":464658,"2008":569330,"2009":690538,"2010":740593,"2011":624118,"2012":638676,"2013":706613,"2014":742496,"2015":818185,"2016":836028,"2017":900917,"2018":933046,"2019":970663,"2020":1044775,"2021":1049508,"2022":1057500,"2023":1131266,"2024":1234214,"2025":1418128}};
+const CRED={"T. Caroline":{"1999":437121,"2000":434662,"2001":439477,"2002":422063,"2003":500065,"2004":478792,"2005":580000,"2006":510000,"2007":500000,"2008":482559,"2009":540000,"2010":517000,"2011":526000,"2012":550000,"2013":664000,"2014":605000,"2015":671000,"2016":635000,"2017":594000,"2018":641000,"2019":729000,"2020":773000,"2021":581000,"2022":895382,"2023":939482,"2024":880140,"2025":804389,"2026":870879},"T. Danby":{"1999":398385,"2000":414406,"2001":420869,"2002":446660,"2003":520507,"2004":479302,"2005":608000,"2006":527000,"2007":510000,"2008":494033,"2009":557000,"2010":530000,"2011":522000,"2012":542000,"2013":682000,"2014":613000,"2015":681000,"2016":643000,"2017":603000,"2018":649000,"2019":740000,"2020":785000,"2021":590000,"2022":908201,"2023":964614,"2024":913402,"2025":830347,"2026":900865},"T. Dryden":{"2019":2449000,"2020":2777000,"2021":2131000,"2022":3281837,"2023":3255391,"2024":2890524,"2025":2802869,"2026":3014147},"T. Enfield":{"2011":600000,"2012":615000,"2013":656000,"2014":646000,"2015":702000,"2016":695000,"2017":620000,"2018":702000,"2019":780000,"2020":827000,"2021":623000,"2022":956783,"2023":947554,"2024":841583,"2025":816193,"2026":878367},"T. Groton":{"1999":449544,"2000":464366,"2001":456689,"2002":457585,"2003":452269,"2004":480450,"2005":485000,"2006":485000,"2007":500000,"2008":497393,"2009":450000,"2010":450000,"2011":450000,"2012":450000,"2013":460000,"2014":449000,"2015":459000,"2016":443000,"2017":449000,"2018":442000,"2019":435000,"2020":428000,"2021":399000,"2022":388979,"2023":381493,"2024":377606,"2025":373097,"2026":379444},"T. Ithaca":{},"T. Lansing":{},"T. Newfield":{"1999":620113,"2000":651648,"2001":703881,"2002":750363,"2003":832503,"2004":859374,"2005":1000000,"2006":900000,"2007":880000,"2008":883814,"2009":1000000,"2010":920000,"2011":900000,"2012":900000,"2013":900000,"2014":942000,"2015":1060000,"2016":1001000,"2017":938000,"2018":1010000,"2019":1151000,"2020":1220000,"2021":918000,"2022":1413195,"2023":1444758,"2024":1324358,"2025":1247688,"2026":1342301},"T. Ulysses":{"1999":245967,"2000":283449,"2001":324274,"2002":351173,"2003":344878,"2004":270167,"2005":270000,"2006":215000}};
+const CTYSHARE={"T. Caroline":{"1999":503976,"2000":518370,"2001":549039,"2002":584302,"2003":688283,"2004":843086,"2005":904627,"2006":909376,"2007":972145,"2008":1004545,"2009":1090475,"2010":1121616,"2011":1194681,"2012":1286030,"2013":1328560,"2014":1395239,"2015":1419168,"2016":1430835,"2017":1427853,"2018":1543211,"2019":1520976,"2020":1590576,"2021":1590244,"2022":1591658,"2023":1625734,"2024":1707127,"2025":1772769,"2026":1836458},"T. Danby":{"1999":640687,"2000":658985,"2001":697973,"2002":742803,"2003":874989,"2004":1078091,"2005":1147749,"2006":1178066,"2007":1252008,"2008":1286583,"2009":1384486,"2010":1425051,"2011":1537952,"2012":1641185,"2013":1702099,"2014":1782793,"2015":1779839,"2016":1917549,"2017":1906675,"2018":1928478,"2019":1923776,"2020":1987933,"2021":1994766,"2022":1979340,"2023":2089003,"2024":2133779,"2025":2210403,"2026":2289815},"T. Dryden":{"1999":2490270,"2000":2561392,"2001":2712935,"2002":2887181,"2003":3400974,"2004":4281063,"2005":4417517,"2006":4379262,"2007":4639757,"2008":4802671,"2009":4924716,"2010":5065178,"2011":5413387,"2012":5730400,"2013":6053210,"2014":6191316,"2015":6294860,"2016":6379855,"2017":6518117,"2018":6538309,"2019":6513670,"2020":6802610,"2021":6908012,"2022":6933764,"2023":6709673,"2024":7074008,"2025":7582610,"2026":7855028},"T. Enfield":{"1999":468838,"2000":482228,"2001":510759,"2002":543564,"2003":640295,"2004":775658,"2005":896406,"2006":854937,"2007":892879,"2008":917946,"2009":927253,"2010":962958,"2011":1034476,"2012":1111642,"2013":1144918,"2014":1206638,"2015":1216712,"2016":1215996,"2017":1215936,"2018":1265037,"2019":1249894,"2020":1308481,"2021":1308027,"2022":1309359,"2023":1349802,"2024":1377556,"2025":1457039,"2026":1509385},"T. Groton":{"1999":731223,"2000":752107,"2001":796605,"2002":847769,"2003":998635,"2004":1230612,"2005":1312610,"2006":1293867,"2007":1342905,"2008":1389924,"2009":1423974,"2010":1458690,"2011":1555536,"2012":1650596,"2013":1703419,"2014":1754582,"2015":1809168,"2016":1828289,"2017":1836270,"2018":1851083,"2019":1823095,"2020":1878652,"2021":1954318,"2022":1947469,"2023":1864431,"2024":1952036,"2025":1954513,"2026":2024732},"T. Ithaca":{"1999":3672470,"2000":3777356,"2001":4000841,"2002":4257805,"2003":5015511,"2004":6261866,"2005":6739997,"2006":6732574,"2007":7020385,"2008":7234357,"2009":7350055,"2010":7570823,"2011":8000600,"2012":8486849,"2013":8700431,"2014":8912120,"2015":9070798,"2016":9181117,"2017":9332889,"2018":9651545,"2019":9899691,"2020":10170017,"2021":10336034,"2022":10339159,"2023":10252631,"2024":10540144,"2025":10958692,"2026":11352402},"T. Lansing":{"1999":3918527,"2000":4030440,"2001":4268899,"2002":4543080,"2003":5351552,"2004":6583319,"2005":6902133,"2006":6824419,"2007":7064451,"2008":7196700,"2009":7374705,"2010":7797261,"2011":8173325,"2012":7640814,"2013":7999497,"2014":8191209,"2015":8297341,"2016":8276482,"2017":8431778,"2018":8650287,"2019":8711993,"2020":8969132,"2021":9063854,"2022":9274198,"2023":9278402,"2024":9412774,"2025":9705681,"2026":10054375},"T. Newfield":{"1999":723604,"2000":744270,"2001":788305,"2002":838936,"2003":988230,"2004":1201770,"2005":1305271,"2006":1238388,"2007":1297514,"2008":1341032,"2009":1390355,"2010":1451177,"2011":1550000,"2012":1637038,"2013":1701647,"2014":1775004,"2015":1788279,"2016":1877428,"2017":1883904,"2018":1877081,"2019":1869755,"2020":1974386,"2021":1987811,"2022":1976480,"2023":2032889,"2024":2107801,"2025":2124425,"2026":2200749},"T. Ulysses":{"1999":1143550,"2000":1176210,"2001":1245800,"2002":1325815,"2003":1561752,"2004":1933215,"2005":2121771,"2006":2172068,"2007":2325755,"2008":2413722,"2009":2492090,"2010":2582341,"2011":2735097,"2012":2912772,"2013":3004353,"2014":3092483,"2015":3142454,"2016":3199278,"2017":3267527,"2018":3324055,"2019":3258856,"2020":3420895,"2021":3428311,"2022":3392968,"2023":3428336,"2024":3580332,"2025":3750208,"2026":3884941}};
+let tvMeasure="net";
+function tvSeries(k){const d=TV[k]; if(!k.startsWith("T. ")||tvMeasure==="gross") return d;
+  const c=CRED[k]||{}, cs=CTYSHARE[k], o={};
+  for(const y in d){ const v=d[y]-(c[y]||0); o[y]=tvMeasure==="bill"? v+(cs[y]||0) : v; }
+  return o;}
+const tvName=k=>k.replace(/^T\. /,"Town of ").replace(/^V\. /,"Village of ");
+
+let base=2010, mode="nominal"; const extras=new Set();
+const TV_KEYS=Object.keys(TV);
+const isDark=()=>{const t=document.documentElement.dataset.theme; return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;};
+const tvColor=k=>{const i=TV_KEYS.indexOf(k); const h=Math.round(i*360/TV_KEYS.length+20)%360; return `hsl(${h} ${isDark()?"55%":"50%"} ${isDark()?"66%":"38%"})`;};
+const lastYear=d=>{let e=2026; while(e>base&&d[e]==null)e--; return e;};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmtM=v=>"$"+(v/1e6).toFixed(2)+"M";
+const pct=v=>(v>=0?"+":"")+v.toFixed(0)+"%";
+function chg(series,y,b=base){const v=series[y], s=series[b]; if(v==null||s==null)return null;
+  let r=v/s; if(mode==="real") r=r/(cpiAt(y)/CPI[b]); return (r-1)*100;}
+
+function lineChart(){
+  const svg=document.getElementById("chart"); const W=880,H=460,L=56,R=215,T=16,B=34, xmax=2027;
+  const x=y=>L+(y-base)/(xmax-base)*(W-L-R);
+  const yrs=[];for(let y=base;y<=2026;y++)yrs.push(y);
+  const lines=[];
+  for(const k of ["city","school","county"]){const s=S[k];
+    const pts=yrs.map(y=>[y,chg(s.d,y)]);
+    const rec=s.rec?[[2026,chg(s.d,2026)],[2027,chg({...s.d,...s.rec},2027)]]:null;
+    lines.push({name:s.name,color:css(s.color),pts,rec,w:2.6});}
+  const showHC=base>=2010;
+  if(showHC){const pts=yrs.map(y=>[y,chg(HC,y)]); const all={...HC,...HC_REC};
+    lines.push({name:"Health premiums",color:css("--health"),pts,rec:[[2026,chg(HC,2026)],[2027,chg(all,2027)]],recName:"Health '27 proposed",w:2.2});}
+  const extraLines=[];
+  for(const k of TV_KEYS){ if(!extras.has(k))continue; const d=tvSeries(k); if(d[base]==null)continue;
+    const pts=yrs.filter(y=>d[y]!=null).map(y=>[y,chg(d,y)]); extraLines.push({color:css("--fg"),pts});}
+  const cpiPts=yrs.map(y=>[y,mode==="real"?0:(CPI[y]/CPI[base]-1)*100]);
+  const vals=[...lines,...extraLines].flatMap(l=>[...l.pts,...(l.rec||[])].map(p=>p[1])).concat(cpiPts.map(p=>p[1])).filter(v=>v!=null);
+  let lo=Math.min(0,...vals), hi=Math.max(...vals);
+  const span=hi-lo; const step=span>300?100:span>150?50:span>60?20:span>25?10:5;
+  lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
+  const yv=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let g="";
+  for(let v=lo;v<=hi+1e-9;v+=step){g+=`<line x1="${L}" x2="${x(xmax)}" y1="${yv(v)}" y2="${yv(v)}" stroke="${css(v===0?'--muted':'--grid')}" ${v===0?'stroke-dasharray="2 3"':''}/><text x="${L-8}" y="${yv(v)+4}" text-anchor="end">${pct(v)}</text>`;}
+  const tickStep=(xmax-base)>20?4:(xmax-base)>12?3:2;
+  for(let y=base;y<=xmax;y+=tickStep) g+=`<text x="${x(y)}" y="${H-12}" text-anchor="middle">${y}</text>`;
+  if((xmax-base)%tickStep!==0) g+=`<text x="${x(2027)}" y="${H-12}" text-anchor="middle">2027</text>`;
+  const path=p=>p.filter(q=>q[1]!=null).map((q,i)=>(i?"L":"M")+x(q[0]).toFixed(1)+","+yv(q[1]).toFixed(1)).join("");
+  const cpiColor=css("--cpi");
+  for(const l of extraLines){ g+=`<path d="${path(l.pts)}" fill="none" stroke="${l.color}" stroke-width="1" stroke-linejoin="round" opacity=".6"/>`;
+    const last=l.pts[l.pts.length-1]; if(last) g+=`<circle cx="${x(last[0])}" cy="${yv(last[1])}" r="1.8" fill="${l.color}" opacity=".6"/>`; }
+  g+=`<path d="${path(cpiPts)}" fill="none" stroke="${cpiColor}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const ends=[];
+  for(const l of lines){
+    g+=`<path d="${path(l.pts)}" fill="none" stroke="${l.color}" stroke-width="${l.w}" stroke-linejoin="round"/>`;
+    const last=l.pts[l.pts.length-1];
+    g+=`<circle cx="${x(last[0])}" cy="${yv(last[1])}" r="3.3" fill="${l.color}"/>`;
+    ends.push({y:yv(last[1])-(l.name==="ICSD"?18:0),py:yv(last[1]),px:x(last[0]),text:`${l.name} ${pct(last[1])}${last[0]<2026?" ("+last[0]+")":""}`,color:l.color});
+    if(l.rec){g+=`<path d="${path(l.rec)}" fill="none" stroke="${l.color}" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${x(2027)}" cy="${yv(l.rec[1][1])}" r="3.3" fill="${css('--surface')}" stroke="${l.color}" stroke-width="2"/>`;
+      ends.push({y:yv(l.rec[1][1]),py:yv(l.rec[1][1]),px:x(2027),text:`${l.recName||l.name+" '27 rec."} ${pct(l.rec[1][1])}`,color:l.color});}
+  }
+  const cl=cpiPts[cpiPts.length-1];
+  ends.push({y:yv(cl[1]),py:yv(cl[1]),px:x(cl[0]),text:mode==="real"?"Inflation":`Inflation ${pct(cl[1])}`,color:cpiColor});
+  ends.sort((a,b)=>a.y-b.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<16) ends[i].y=ends[i-1].y+16;
+  const maxY=H-B; if(ends[ends.length-1].y>maxY){ends[ends.length-1].y=maxY;for(let i=ends.length-2;i>=0;i--) if(ends[i+1].y-ends[i].y<16) ends[i].y=ends[i+1].y-16;}
+  const LX=x(2027)+30;
+  for(const e of ends){ g+=`<path d="M${(e.px+5).toFixed(1)},${e.py.toFixed(1)} L${(x(2027)+8).toFixed(1)},${e.py.toFixed(1)} L${(LX-4).toFixed(1)},${e.y.toFixed(1)}" fill="none" stroke="${e.color}" stroke-width="1" opacity=".55"/>`;
+    g+=`<text class="end" x="${LX}" y="${e.y+4}" style="fill:${e.color}">${e.text}</text>`; }
+  svg.innerHTML=g;
+  document.getElementById("cap").textContent=(mode==="real"
+    ? `Percent change since ${base}, adjusted for inflation. Zero means the levy grew at the rate of inflation.`
+    : `Percent change since ${base}. The dashed gray line is inflation.`)
+    + " Dashed segments and hollow points are proposed 2027 budgets."
+    + (showHC?"":" Health premiums are shown only for start years 2010 and 2015.");
+}
+
+function barChart(){
+  const END=2026;
+  const rows=[];
+  const add=(name,d,kind)=>{let e=END; while(e>base&&d[e]==null)e--; if(d[base]==null||e<=base)return;
+    rows.push({name,v:chg(d,e),e,kind});};
+  add("City of Ithaca",S.city.d,"city"); add("Ithaca City School District",S.school.d,"school"); add("Tompkins County",S.county.d,"county");
+  if(base>=2010) add("Health premiums (Consortium)",HC,"health");
+  for(const k of Object.keys(TV)) add(tvName(k),tvSeries(k),"tv");
+  rows.sort((a,b)=>b.v-a.v);
+  const cpiV=mode==="real"?0:(CPI[END]/CPI[base]-1)*100;
+  const W=880,L=230,R=70,T=22,rowH=26,H=T+rows.length*rowH+30;
+  const svg=document.getElementById("bars"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=rows.map(r=>r.v).concat([cpiV,0]); let lo=Math.min(...vals), hi=Math.max(...vals);
+  const span=hi-lo; const step=span>400?100:span>150?50:span>60?20:10;
+  lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
+  const x=v=>L+(v-lo)/(hi-lo)*(W-L-R);
+  let g="";
+  for(let v=lo;v<=hi+1e-9;v+=step) g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T-6}" y2="${H-24}" stroke="${css('--grid')}"/><text x="${x(v)}" y="${H-8}" text-anchor="middle">${pct(v)}</text>`;
+  const colorFor=k=>({city:"--city",school:"--school",county:"--county",health:"--health"}[k]||"--bar");
+  rows.forEach((r,i)=>{const y=T+i*rowH; const x0=x(Math.min(0,r.v)), x1=x(Math.max(0,r.v));
+    g+=`<rect x="${x0}" y="${y+4}" width="${Math.max(1,x1-x0)}" height="${rowH-9}" rx="2" fill="${css(colorFor(r.kind))}"/>`;
+    g+=`<text class="bl" x="${L-10}" y="${y+rowH/2+3}" text-anchor="end" style="${r.kind!=='tv'?'font-weight:600':''}">${r.name}</text>`;
+    g+=`<text x="${x(Math.max(0,r.v))+6}" y="${y+rowH/2+3}">${pct(r.v)}${r.e<END?" ("+r.e+")":""}</text>`;});
+  g+=`<line x1="${x(cpiV)}" x2="${x(cpiV)}" y1="${T-10}" y2="${H-24}" stroke="${css('--cpi')}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${x(cpiV)+4}" y="${T-10}" style="fill:${css('--cpi')}">${mode==="real"?"inflation":"inflation "+pct(cpiV)}</text>`;
+  svg.innerHTML=g;
+  document.getElementById("barcap").textContent=`Change in property tax levy from ${base} to ${END}${mode==="real"?", adjusted for inflation":""}. The dashed line is ${mode==="real"?"the rate of inflation":"inflation"}. Towns include fire protection and special district charges, shown as ${({net:"town taxes minus the sales tax credit",bill:"town taxes plus County taxes paid by town residents",gross:"actual town taxes"})[tvMeasure]}. Villages run June to May, so their latest year is 2025–26, shown as (2025).`;
+}
+
+function summary(){
+  let h="";
+  for(const k of ["city","school","county"]){const s=S[k]; const v=chg(s.d,2026);
+    h+=`<div class="stat" style="--c:var(${s.color})"><div class="name">${s.long}</div><div class="big">${pct(v)}</div><div class="sub">${fmtM(s.d[base])} → ${fmtM(s.d[2026])}</div></div>`;}
+  if(base>=2010) h+=`<div class="stat" style="--c:var(--health)"><div class="name">Health premiums</div><div class="big">${pct(chg(HC,2026))}</div><div class="sub">Consortium rates, ${base} → 2026</div></div>`;
+  h+=`<div class="stat" style="--c:var(--cpi)"><div class="name">Inflation</div><div class="big">${pct((CPI[2026]/CPI[base]-1)*100)}</div><div class="sub">CPI-U, ${base} → 2026</div></div>`;
+  document.getElementById("summary").innerHTML=h;
+}
+
+function table(){
+  let t=`<thead><tr><th>Year</th><th>City</th><th>ICSD</th><th>County</th><th>Health rate</th><th>CPI-U</th></tr></thead><tbody>`;
+  for(let y=base;y<=2027;y++){
+    const c=k=>{const s=S[k]; const r=s.rec&&s.rec[y]; const v=s.d[y]??r; if(v==null)return "<td>—</td>";
+      const e=(s.est||[]).includes(y)||r; return `<td class="${e?'est':''}">${fmtM(v)}${r?" rec.":""}</td>`;};
+    const hc=y===2027?`<td class="est">+${HC_2027}% prop.</td>`:(HC_INC[y]!=null?`<td>+${HC_INC[y]}%</td>`:"<td>—</td>");
+    t+=`<tr><td>${y}</td>${c("city")}${c("school")}${c("county")}${hc}<td>${CPI[y]!=null?CPI[y].toFixed(1)+(y===2026?"*":""):"—"}</td></tr>`;
+  }
+  document.getElementById("tbl").innerHTML=t+"</tbody>";
+}
+const chipsEl=document.getElementById("chips");
+for(const k of TV_KEYS){const id="tv-"+k.replace(/\W+/g,"-");
+  const lab=document.createElement("label"); lab.className="chip"; lab.htmlFor=id;
+  lab.innerHTML=`<input type="checkbox" id="${id}"><span class="sw"></span><span>${tvName(k)}</span><span class="v"></span>`;
+  lab.querySelector("input").addEventListener("change",e=>{e.target.checked?extras.add(k):extras.delete(k);render();});
+  lab.dataset.k=k; chipsEl.appendChild(lab);}
+function chips(){for(const lab of chipsEl.children){const k=lab.dataset.k, d=tvSeries(k), on=extras.has(k);
+  lab.style.setProperty("--sw","var(--fg)"); lab.classList.toggle("on",on); lab.querySelector("input").checked=on;
+  const e=lastYear(d); const v=d[base]!=null?chg(d,e):null;
+  lab.querySelector(".v").textContent=v==null?"no data":pct(v)+(e<2025?` (${e})`:"");}}
+document.getElementById("allBtn").addEventListener("click",()=>{TV_KEYS.forEach(k=>extras.add(k));render();});
+document.getElementById("noneBtn").addEventListener("click",()=>{extras.clear();render();});
+
+
+// Links for each source
+const CB="https://www.tompkinscountyny.gov/files/assets/county/v/1/administration/documents/county-budget-financial-information/";
+const CBY={2004:"2004lineitembudget.pdf",2005:"2005readerfriendly.pdf",2006:"2006lineitembudget.pdf",2007:"2007line_item_adopted_budget.pdf",2008:"final2008adoptedbudget_0.pdf",2009:"2009adoptedlineitem.pdf",2010:"2010adoptedlineitembudget.pdf",2011:"2011adoptedlineitembudget.pdf",2012:"2012adoptedlineitembudget-revised.pdf",2013:"2013adoptedbudgetlineitembyfund-online-revised.pdf",2014:"2014_tompkinsco_line-item_budget_1-6-2014.pdf",2015:"2015_tompkins_co_adopted_line_item_budget.pdf",2016:"2016_adopted_line_item_budget.pdf",2017:"2017_line-item_budget.pdf",2018:"2018_line-item_budget.pdf",2019:"2019_line_item_budget.pdf",2020:"2020_tompkins_co_adopted_budget_line_item_version.pdf",2021:"2021_adopted_budget_line-item_version_1-25-2021.pdf",2022:"final_wholebudgetbook_adopted_webpage_11822.pdf",2023:"line-item-budget-2023_final_122922.pdf",2024:"2024-adopted-line-item-budget.pdf",2025:"2025-adopted-budget.pdf",2026:"line-item-budget-2026.pdf"};
+const URL={
+  cityHist:"https://cityofithacany.gov/DocumentCenter/View/16117/2024-City-of-Ithaca-Budget-Narrative?bidId=",
+  city2026:"https://cityofithaca.org/DocumentCenter/View/20272/2026-Final-Budget-Proposal-20251107?bidId=",
+  city2027:"https://www.cityofithacany.gov/m/newsflash/Home/Detail/1508",
+  cntyPage:"https://www.tompkinscountyny.gov/All-Departments/County-Administration/County-Budget-Financial-Information",
+  taxDept:"https://catalog.data.gov/dataset/real-property-tax-rates-levy-data-by-municipality-beginning-2004",
+  osc:"https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
+  collected:"https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxes.pdf",
+  taxbase:"https://www.tompkinscountyny.gov/files/assets/county/v/1/assessment/documents/taxbase.pdf",
+  rates:"https://www.tompkinscountyny.gov/Government-Resources/Assessment/Copy-of-History-of-Tax-Rates-1",
+  rolls:"https://tompkinscountyny.gov/Government-Resources/Assessment/Property-Tax/Tax-Rate-Information/Tax-Rolls"};
+function srcUrl(k,y,text){
+  if(/City levy history|2026 levy and its/.test(text)) return URL.cityHist;
+  if(/City 2026 budget/.test(text)) return URL.city2026;
+  if(/City Manager/.test(text)) return URL.city2027;
+  if(/County Administrator/.test(text)) return URL.cntyPage;
+  if(/2005 budget/.test(text)) return CB+CBY[2005];
+  if(/County adopted budget|^County budget$/.test(text)) return CBY[y]?CB+CBY[y]:URL.cntyPage;
+  if(/Tax Department|reported increase/.test(text)) return URL.taxDept;
+  if(/Comptroller data|Comptroller, property/.test(text)) return URL.osc;
+  if(/total taxes collected/.test(text)) return URL.collected;
+  if(/County tax roll/.test(text)) return URL.rolls;
+  if(/County tax rates/.test(text)) return URL.rates;
+  return null;}
+const srcA=(k,y,text)=>{const u=text&&srcUrl(k,y,text); return u?`<a href="${u}" target="_blank" rel="noopener noreferrer">${text}</a>`:text;};
+// Per-government detail: dollars by year with the source of each number
+let gov="county";
+const govSel=document.getElementById("govSel");
+{const grp=(label,items)=>`<optgroup label="${label}">`+items.map(([k,n])=>`<option value="${k}"${k===gov?" selected":""}>${n}</option>`).join("")+"</optgroup>";
+ govSel.innerHTML=grp("City, school district, County",[["city","City of Ithaca"],["school","Ithaca City School District"],["county","Tompkins County"]])
+  +grp("Towns",TV_KEYS.filter(k=>k.startsWith("T. ")).map(k=>[k,tvName(k)]))
+  +grp("Villages",TV_KEYS.filter(k=>k.startsWith("V. ")).map(k=>[k,tvName(k)]));
+ govSel.addEventListener("change",()=>{gov=govSel.value;govRender();});}
+const VFILL={"V. Cayuga Heights":1,"V. Groton":1,"V. Trumansburg":1};
+const credTable=y=>(y>=2005&&y<=2007)||(y>=2009&&y<=2021);
+function govSource(k,y){
+  if(k==="city") return y===2027?"Proposed: City Manager's recommended budget":y===2025?"Estimate based on the 2026 levy and its 4.11% increase":y===2026?"City 2026 budget resolution":"City levy history table";
+  if(k==="county") return y===2027?"Proposed: County Administrator's recommended budget":y<=2003?"10-year levy history in County 2005 budget":"County adopted budget";
+  if(k==="school") return y<=2002?"Estimate from State Comptroller data (property tax plus STAR)":y>=2025?"Estimate based on the reported increase":"NYS Tax Department levy data";
+  if(k.startsWith("T. ")) return y>=2008?"County Assessment, total taxes collected":"Estimate from State Comptroller data";
+  return y===2025&&VFILL[k]?"County tax roll (not yet reported to the Comptroller)":"State Comptroller, property tax revenue";}
+const credSource=(k,y)=>!(CRED[k]||{})[y]?"":credTable(y)?"County budget":y<=2002?"Calculated from County tax rates":"Calculated from County tax rates";
+const fmtD=v=>"$"+Math.round(v).toLocaleString("en-US");
+const fmtAx=v=>v>=1e6?"$"+(v/1e6).toFixed(v%1e6?1:0)+"M":"$"+Math.round(v/1e3)+"K";
+function govRender(){
+  const k=gov, isTown=k.startsWith("T. "), isVil=k.startsWith("V. ");
+  const d=S[k]?S[k].d:TV[k], rec=(S[k]&&S[k].rec)||{}, CR=CRED[k]||{}, CS=CTYSHARE[k]||{};
+  const name=S[k]?S[k].long:tvName(k), color=css(S[k]?S[k].color:"--extra");
+  const yrs=[];for(let y=1999;y<=2027;y++) if(d[y]!=null||rec[y]!=null) yrs.push(y);
+  const defl=y=>mode==="real"?CPI[base]/cpiAt(y):1;
+  const gross=y=>(d[y]??rec[y])*defl(y), cred=y=>(CR[y]||0)*defl(y), net=y=>gross(y)-cred(y);
+  const b0=d[base]!=null?d[base]-(CR[base]||0):null;
+  const ref=y=>mode==="real"?b0:b0*cpiAt(y)/CPI[base];
+  // chart
+  const W=880,H=340,L=64,R=12,T=14,B=30, n=yrs.length, bw=(W-L-R)/n;
+  let hi=Math.max(...yrs.map(gross), ...(b0!=null?yrs.filter(y=>y>=base).map(ref):[]));
+  const raw=hi/5, mag=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw); hi=Math.ceil(hi/step)*step;
+  const yv=v=>T+(1-v/hi)*(H-T-B), x=i=>L+i*bw;
+  let g=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${color}" opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="${color}" stroke-width="2.4"/></pattern></defs>`;
+  for(let v=0;v<=hi+1e-6;v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${yv(v)}" y2="${yv(v)}" stroke="${css(v===0?'--muted':'--grid')}"/><text x="${L-8}" y="${yv(v)+4}" text-anchor="end">${fmtAx(v)}</text>`;
+  yrs.forEach((y,i)=>{
+    const est=govSource(k,y).startsWith("Estimate"), prop=rec[y]!=null&&d[y]==null;
+    const x0=x(i)+bw*.14, w=bw*.72, tip=`${y}: ${fmtD(d[y]??rec[y])}${mode==="real"?` (${fmtD(gross(y))} in ${base} dollars)`:""}\n${govSource(k,y)}`+(CR[y]?`\nSales tax credit ${fmtD(CR[y])}; town taxes minus credit ${fmtD((d[y])-CR[y])}`:"");
+    if(prop) g+=`<rect x="${x0}" y="${yv(gross(y))}" width="${w}" height="${yv(0)-yv(gross(y))}" fill="none" stroke="${color}" stroke-width="1.6" stroke-dasharray="3 2"><title>${tip}</title></rect>`;
+    else{ g+=`<g opacity="${est?.42:1}"><title>${tip}</title><rect x="${x0}" y="${yv(net(y))}" width="${w}" height="${yv(0)-yv(net(y))}" fill="${color}"/>`;
+      if(cred(y)>0) g+=`<rect x="${x0}" y="${yv(gross(y))}" width="${w}" height="${yv(net(y))-yv(gross(y))}" fill="url(#hatch)"/>`;
+      g+=`</g>`;}
+    if(n<=16||y%2===1) g+=`<text x="${x(i)+bw/2}" y="${H-12}" text-anchor="middle">${n>16?"'"+String(y).slice(2):y}</text>`;});
+  if(b0!=null){const pts=yrs.map((y,i)=>[y,i]).filter(([y])=>y>=base);
+    g+=`<path d="${pts.map(([y,i],j)=>(j?"L":"M")+(x(i)+bw/2).toFixed(1)+","+yv(ref(y)).toFixed(1)).join("")}" fill="none" stroke="${css('--cpi')}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    const i0=yrs.indexOf(base); if(i0>=0) g+=`<circle cx="${x(i0)+bw/2}" cy="${yv(ref(base))}" r="3.5" fill="${css('--cpi')}"/>`;}
+  document.getElementById("gov").innerHTML=g;
+  const sw=(st,txt)=>`<span><i style="${st}"></i>${txt}</span>`;
+  let leg=sw(`background:${color}`,isTown?"Town taxes minus sales tax credit":"Levy")+(yrs.some(y=>govSource(k,y).startsWith("Estimate"))?sw(`background:${color};opacity:.42`,"Estimated"):"");
+  if(isTown&&Object.values(CR).some(v=>v)) leg+=sw(`background:repeating-linear-gradient(45deg,${color} 0 2px,transparent 2px 5px);border:1px solid ${color}`,"Sales tax credit");
+  if(Object.keys(rec).length) leg+=sw(`border:1.6px dashed ${color}`,"Proposed 2027");
+  leg+=sw(`border-top:2px dashed ${css('--cpi')};height:0;border-radius:0`,mode==="real"?`${base} levy`:`${base} levy plus inflation`);
+  document.getElementById("govLeg").innerHTML=leg;
+  document.getElementById("govCap").textContent=(mode==="real"?`${name}, in ${base} dollars. Bars above the dashed line grew faster than inflation.`
+    :`${name}, actual dollars. Bars above the dashed line grew faster than inflation.`)
+    +(isVil?" Village budget years start in June.":"")+(k==="school"?" School years are labeled by the year they start.":"")+" Hover over a bar to see its source.";
+  // source summary
+  const groups={}; for(const y of yrs){const s=govSource(k,y); (groups[s]=groups[s]||[]).push(y);}
+  const span=a=>{const r=[];let s=a[0],p=a[0];for(const y of a.slice(1)){if(y===p+1){p=y;continue;}r.push(s===p?s:s+"–"+p);s=p=y;}r.push(s===p?s:s+"–"+p);return r.join(", ");};
+  let src=`<strong>Sources for ${name}</strong><ul>`+Object.entries(groups).map(([s,a])=>`<li>${span(a)}: ${srcA(k,a[a.length-1],s)}</li>`).join("");
+  if(isTown){const cy=Object.keys(CR).map(Number).filter(y=>CR[y]).sort((a,b)=>a-b);
+    src+=cy.length?`<li>Sales tax credits: ${span(cy.filter(credTable))||"none"} from <a href="${URL.cntyPage}" target="_blank" rel="noopener noreferrer">County budgets</a>; ${span(cy.filter(y=>!credTable(y)))} calculated from <a href="${URL.rates}" target="_blank" rel="noopener noreferrer">County tax rates</a>.</li>`:`<li>No sales tax credit, 1999–2026.</li>`;
+    src+=`<li>County taxes paid by town residents are estimated from the town's share of <a href="${URL.taxbase}" target="_blank" rel="noopener noreferrer">countywide taxable value</a>, minus the credit.</li>`;}
+  document.getElementById("govSrc").innerHTML=src+"</ul>";
+  // table
+  let t=isTown?`<thead><tr><th>Year</th><th>Town taxes</th><th>Sales tax credit</th><th>Town taxes minus credit</th><th>County taxes, after credit</th><th>Town + County</th><th>Change</th><th>In 2026 dollars</th><th>Source</th><th>Credit source</th></tr></thead><tbody>`
+    :`<thead><tr><th>Year</th><th>Levy</th><th>Change</th><th>In 2026 dollars</th><th>Source</th></tr></thead><tbody>`;
+  let prev=null;
+  for(const y of yrs){const v=d[y]??rec[y], c=CR[y]||0, nv=v-c, est=govSource(k,y).match(/^(Estimate|Proposed)/);
+    const ch=prev!=null?pct((nv/prev-1)*100).replace(/(\d)%/,"$1%"):"—", real=fmtD(nv*CPI[2026]/cpiAt(y));
+    const cl=est?' class="est"':"";
+    t+=isTown?`<tr${cl}><td>${y}</td><td>${fmtD(v)}</td><td>${c?fmtD(c):"—"}</td><td>${fmtD(nv)}</td><td>${CS[y]!=null?fmtD(CS[y]-c):"—"}</td><td>${CS[y]!=null?fmtD(v-c+CS[y]):"—"}</td><td>${ch}</td><td>${real}</td><td class="src">${srcA(k,y,govSource(k,y))}</td><td class="src">${srcA(k,y,credSource(k,y))}</td></tr>`
+      :`<tr${cl}><td>${y}</td><td>${fmtD(v)}</td><td>${ch}</td><td>${real}</td><td class="src">${srcA(k,y,govSource(k,y))}</td></tr>`;
+    prev=nv;}
+  document.getElementById("govTbl").innerHTML=t+"</tbody>";
+}
+function render(){summary();lineChart();barChart();table();chips();govRender();}
+function wire(id,set){document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  for(const o of e.currentTarget.querySelectorAll("button"))o.setAttribute("aria-pressed",o===b?"true":"false"); set(b.dataset.v); render();});}
+wire("baseSeg",v=>base=+v); wire("measSeg",v=>tvMeasure=v); wire("modeSeg",v=>mode=v);
+render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>
+
+</body>
+</html>
